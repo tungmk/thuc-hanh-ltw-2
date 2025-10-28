@@ -1,53 +1,61 @@
-import React from "react";
-import { Typography, Card, CardContent, Button } from "@mui/material";
-import { Link, useParams } from "react-router-dom";
+import React, { useEffect } from "react";
+import { Typography, Paper, Link as MuiLink } from "@mui/material";
+import { useParams, Link } from "react-router-dom"; 
+import models from "../../modelData/models"; 
+import { useTopBar } from "../TopBarContext"; // Import hook TopBar
 
 import "./styles.css";
-import models from "../../modelData/models";
 
-/**
- * Define UserDetail, a React component of Project 4.
- */
 function UserDetail() {
     const { userId } = useParams();
     const user = models.userModel(userId);
+    const { setContextName } = useTopBar(); 
+
+    const fullName = user ? `${user.first_name} ${user.last_name}` : "User Not Found";
+
+    // Cập nhật TopBar Context
+    useEffect(() => {
+        setContextName(fullName); 
+    }, [userId, fullName, setContextName]); 
 
     if (!user) {
         return (
-            <Typography variant="h5" style={{ padding: "20px" }}>
-                User not found
+            <Typography variant="h5" style={{ padding: 20 }}>
+                Người dùng có ID: {userId} không tồn tại.
             </Typography>
         );
     }
 
     return (
-        <div className="user-detail-container" style={{ padding: "20px" }}>
-            <Card>
-                <CardContent>
-                    <Typography variant="h4" gutterBottom>
-                        {user.first_name} {user.last_name}
-                    </Typography>
-                    <Typography variant="body1" color="textSecondary" gutterBottom>
-                        <strong>Location:</strong> {user.location}
-                    </Typography>
-                    <Typography variant="body1" color="textSecondary" gutterBottom>
-                        <strong>Occupation:</strong> {user.occupation}
-                    </Typography>
-                    <Typography variant="body1" color="textSecondary" paragraph>
-                        <strong>Description:</strong> {user.description}
-                    </Typography>
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        component={Link}
-                        to={`/photos/${user._id}`}
-                        style={{ marginTop: "10px" }}
-                    >
-                        View Photos
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
+        <Paper style={{ padding: 20, margin: 20, maxWidth: 600 }}>
+            <Typography variant="h4" gutterBottom>
+                {fullName}
+            </Typography>
+
+            <Typography variant="body1">
+                **Nghề nghiệp:** {user.occupation}
+            </Typography>
+            <Typography variant="body1" gutterBottom>
+                **Địa điểm:** {user.location}
+            </Typography>
+
+            <Typography variant="subtitle1" style={{ marginTop: 15, fontWeight: 'bold' }}>
+                Mô tả
+            </Typography>
+            <Typography variant="body2" gutterBottom style={{ fontStyle: 'italic' }}>
+                {user.description}
+            </Typography>
+            
+            {/* Liên kết chuyển sang xem ảnh */}
+            <MuiLink 
+                component={Link} 
+                to={`/photos/${userId}`} 
+                variant="button"
+                style={{ marginTop: 20, display: 'block' }}
+            >
+                Xem Ảnh của {user.first_name}
+            </MuiLink>
+        </Paper>
     );
 }
 

@@ -1,45 +1,30 @@
 import React from "react";
 import { AppBar, Toolbar, Typography } from "@mui/material";
-import { useLocation } from "react-router-dom";
+import { useTopBar } from "../TopBarContext"; // Import hook TopBar
 
 import "./styles.css";
-import models from "../../modelData/models";
 
-/**
- * Define TopBar, a React component of Project 4.
- */
-function TopBar() {
-  const location = useLocation();
+const MY_NAME = "Đặng Thanh Tùng"; 
 
-  // Function to get context text based on current route
-  const getContextText = () => {
-    const pathParts = location.pathname.split("/");
-    
-    if (pathParts[1] === "users" && pathParts[2]) {
-      const userId = pathParts[2];
-      const user = models.userModel(userId);
-      if (user) {
-        return `${user.first_name} ${user.last_name}`;
-      }
-    } else if (pathParts[1] === "photos" && pathParts[2]) {
-      const userId = pathParts[2];
-      const user = models.userModel(userId);
-      if (user) {
-        return `Photos of ${user.first_name} ${user.last_name}`;
-      }
-    }
-    
-    return "Home";
-  };
+function TopBar () {
+  // Lấy ngữ cảnh hiện tại từ Context
+  const { contextName } = useTopBar(); 
 
   return (
     <AppBar className="topbar-appBar" position="absolute">
-      <Toolbar style={{ display: "flex", justifyContent: "space-between" }}>
-        <Typography variant="h5" color="inherit">
-          Đặng Thanh Tùng B22DCAT272
+      <Toolbar>
+        {/* LEFT SIDE: Tên của bạn */}
+        <Typography 
+          variant="h5" 
+          color="inherit" 
+          style={{ flexGrow: 1 }} 
+        >
+          {MY_NAME}
         </Typography>
-        <Typography variant="h5" color="inherit">
-          {getContextText()}
+        
+        {/* RIGHT SIDE: Ngữ cảnh ứng dụng (Tên người dùng hoặc "Photos of...") */}
+        <Typography variant="h6" color="inherit">
+          {contextName}
         </Typography>
       </Toolbar>
     </AppBar>

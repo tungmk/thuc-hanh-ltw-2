@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom"; 
 import {
   Divider,
   List,
@@ -6,38 +7,29 @@ import {
   ListItemText,
   Typography,
 } from "@mui/material";
-import { Link } from "react-router-dom";
 
 import "./styles.css";
-import models from "../../modelData/models";
+import models from "../../modelData/models"; // Đường dẫn chính xác: Thoát khỏi UserList -> components -> src/modelData/models.js
 
-/**
- * Define UserList, a React component of Project 4.
- */
-function UserList () {
-    const users = models.userListModel();
-    return (
-      <div className="user-list-container">
-        <Typography variant="h6" style={{ padding: "10px" }}>
-          Users
-        </Typography>
-        <List component="nav">
-          {users.map((user) => (
-            <React.Fragment key={user._id}>
-              <ListItem
-                className="user-list-item"
-                component={Link}
-                to={`/users/${user._id}`}
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <ListItemText primary={`${user.first_name} ${user.last_name}`} />
-              </ListItem>
-              <Divider />
-            </React.Fragment>
-          ))}
-        </List>
-      </div>
-    );
+function UserList() {
+  const users = models.userListModel();
+  
+  return (
+    <List component="nav">
+      {users.map((user) => (
+        <React.Fragment key={user._id}>
+          <ListItem 
+            button 
+            component={Link} 
+            to={`/users/${user._id}`} 
+          >
+            <ListItemText primary={`${user.first_name} ${user.last_name}`} />
+          </ListItem>
+          <Divider />
+        </React.Fragment>
+      ))}
+    </List>
+  );
 }
 
 export default UserList;

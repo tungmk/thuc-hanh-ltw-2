@@ -1,122 +1,118 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useParams, Link } from "react-router-dom"; 
 import {
   Typography,
-  Card,
-  CardMedia,
-  CardContent,
+  Paper,
   Divider,
   List,
   ListItem,
   ListItemText,
+  Card,
+  CardMedia,
+  CardContent,
+  Box,
+  Link as MuiLink // Dùng MuiLink cho liên kết bên ngoài nếu cần, nhưng dùng Link cho nội bộ
 } from "@mui/material";
-import { Link, useParams } from "react-router-dom";
+import models from "../../modelData/models"; 
+import { useTopBar } from "../TopBarContext"; // Import hook TopBar
 
 import "./styles.css";
-import models from "../../modelData/models";
 
-/**
- * Format date/time to user-friendly string
- */
-function formatDateTime(dateTime) {
-  const date = new Date(dateTime);
-  return date.toLocaleString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+const IMAGE_PATH_BASE = "/images/"; 
 
-/**
- * Define UserPhotos, a React component of Project 4.
- */
+// Helper function để định dạng ngày tháng thân thiện
+const formatDateTime = (isoString) => {
+  if (!isoString) return 'N/A';
+  const date = new Date(isoString);
+  return date.toLocaleString(); 
+};
+
+
 function UserPhotos() {
   const { userId } = useParams();
   const photos = models.photoOfUserModel(userId);
-  const user = models.userModel(userId);
+  const user = models.userModel(userId); 
+  const { setContextName } = useTopBar(); // Lấy hàm cập nhật
+
+  // Cập nhật TopBar Context
+  useEffect(() => {
+    const userName = user ? `${user.first_name} ${user.last_name}` : "User Not Found";
+    setContextName(`Photos of ${userName}`); 
+  }, [userId, user, setContextName]); 
 
   if (!user) {
     return (
-      <Typography variant="h5" style={{ padding: "20px" }}>
-        User not found
+      <Typography variant="h5" style={{ padding: 20 }}>
+        Người dùng có ID: {userId} không tồn tại.
       </Typography>
     );
   }
 
-  if (!photos || photos.length === 0) {
-    return (
-      <Typography variant="h5" style={{ padding: "20px" }}>
-        No photos found for {user.first_name} {user.last_name}
-      </Typography>
-    );
-  }
+  // ... (Phần render JSX giữ nguyên như giải pháp trước)
 
   return (
-    <div className="user-photos-container" style={{ padding: "20px" }}>
+    <Box sx={{ padding: 2 }}>
       <Typography variant="h4" gutterBottom>
-        Photos of {user.first_name} {user.last_name}
+        Ảnh của {user.first_name} {user.last_name}
       </Typography>
+      <Divider sx={{ mb: 2 }} />
+
       {photos.map((photo) => (
-        <Card key={photo._id} className="photo-card">
+        <Card key={photo._id} sx={{ marginBottom: 4, maxWidth: 800 }}>
+          {/* A. HIỂN THỊ ẢNH */}
           <CardMedia
             component="img"
-            image={`/images/${photo.file_name}`}
-            alt="User photo"
-            style={{ maxWidth: "100%", height: "auto" }}
+            image={IMAGE_PATH_BASE + photo.file_name}
+            alt={`Photo by ${user.first_name}`}
+            sx={{ maxHeight: 500, objectFit: 'contain' }}
           />
+
           <CardContent>
-            <Typography variant="caption" color="textSecondary">
-              {formatDateTime(photo.date_time)}
+            <Typography variant="caption" color="text.secondary" gutterBottom>
+              Thời gian tạo: {formatDateTime(photo.date_time)}
             </Typography>
 
+            {/* B. HIỂN THỊ BÌNH LUẬN */}
             {photo.comments && photo.comments.length > 0 && (
-              <>
-                <Typography variant="h6" style={{ marginTop: "15px" }}>
-                  Comments
+              <Box sx={{ mt: 2, borderTop: '1px solid #ccc', pt: 1 }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+                  Bình luận:
                 </Typography>
-                <Divider style={{ marginBottom: "10px" }} />
-                <List>
+                <List dense>
                   {photo.comments.map((comment) => (
-                    <ListItem
-                      key={comment._id}
-                      alignItems="flex-start"
-                      style={{ paddingLeft: 0 }}
-                    >
-                      <ListItemText
-                        primary={
-                          <>
-                            <Link
-                              to={`/users/${comment.user._id}`}
-                              className="comment-author-link"
+                    <ListItem key={comment._id} disablePadding>
+                      <ListItemText 
+                        primary={comment.comment}
+                        secondary={
+                          <Typography variant="caption" color="text.secondary">
+                            Bởi: 
+                            <Link 
+                              to={`/users/${comment.user._id}`} 
+                              style={{ marginLeft: 4, fontWeight: 'bold' }}
                             >
                               {comment.user.first_name} {comment.user.last_name}
-                            </Link>
-                            <Typography
-                              component="span"
-                              variant="caption"
-                              color="textSecondary"
-                              style={{ marginLeft: "10px" }}
-                            >
-                              {formatDateTime(comment.date_time)}
-                            </Typography>
-                          </>
-                        }
-                        secondary={
-                          <Typography variant="body2" style={{ marginTop: "5px" }}>
-                            {comment.comment}
+                            </Link> 
+                            {" — "} 
+                            {formatDateTime(comment.date_time)}
                           </Typography>
                         }
                       />
                     </ListItem>
                   ))}
                 </List>
-              </>
+              </Box>
             )}
+            {/* Trường hợp không có bình luận */}
+            {(!photo.comments || photo.comments.length === 0) && (
+              <Typography variant="body2" sx={{ mt: 2, fontStyle: 'italic' }}>
+                (Không có bình luận nào cho ảnh này)
+              </Typography>
+            )}
+            
           </CardContent>
         </Card>
       ))}
-    </div>
+    </Box>
   );
 }
 
